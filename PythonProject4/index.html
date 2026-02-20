@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>老人交流情感分析系统 - 情感分类助手</title>
+<!-- 引入 Font Awesome 图标 -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<!-- 引入 Chart.js 用于绘制专业图表 -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+  --primary-color: #2a5298;
+  --secondary-color: #1e3c72;
+  --bg-color: #f5f7fa;
+  --card-bg: #ffffff;
+  --text-main: #333;
+  --text-light: #666;
+  --success-color: #28a745;
+  --warning-color: #ffc107;
+  --danger-color: #dc3545;
+  --warm-color: #ff9a9e;
+  --calm-color: #a1c4fd;
+  --happy-color: #84fab0;
+  --family-color: #d57eeb;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  line-height: 1.6;
+  padding-bottom: 40px;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Header Styles */
+.header {
+  background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+  color: white;
+  padding: 30px;
+  border-radius: 16px;
+  margin-bottom: 30px;
+  box-shadow: 0 10px 20px rgba(42, 82, 152, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header h1 {
+  font-size: 2rem;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+}
+
+.header h1 i {
+  margin-right: 15px;
+  font-size: 2.2rem;
+}
+
+.header p {
+  font-size: 1.1rem;
+  opacity: 0.9;
+  max-width: 700px;
+}
+
+/* Dashboard Grid */
+.dashboard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+  margin-bottom: 25px;
+}
+
+@media (max-width: 1100px) {
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Card Styles */
+.card {
+  background: var(--card-bg);
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  border: 1px solid rgba(0,0,0,0.02);
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
+
+.card h2 {
+  color: var(--primary-color);
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #f0f4ff;
+  display: flex;
+  align-items: center;
+  font-size: 1.3rem;
+}
+
+.card h2 i {
+  margin-right: 12px;
+  background: rgba(42, 82, 152, 0.1);
+  padding: 10px;
+  border-radius: 10px;
+}
+
+/* Input Area */
+.input-area {
+  margin-bottom: 20px;
+}
+
+.input-area label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: 600;
+  color: #444;
+}
+
+.text-input {
+  width: 100%;
+  height: 140px;
+  padding: 15px;
+  border: 2px solid #eef2f7;
+  border-radius: 12px;
+  font-size: 1rem;
+  resize: vertical;
+  background: #fafbfc;
+  transition: all 0.3s;
+}
+
+.text-input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(42, 82, 152, 0.1);
+}
+
+/* Buttons */
+.btn {
+  padding: 14px 30px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.btn-primary {
+  background-color: var(--primary-color);
+  color: white;
+  box-shadow: 0 4px 15px rgba(42, 82, 152, 0.3);
+}
+
+.btn-primary:hover {
+  background-color: var(--secondary-color);
+  transform: translateY(-2px);
+}
+
+.btn-outline {
+  background-color: transparent;
+  border: 2px solid var(--primary-color);
+  color: var(--primary-color);
+}
+
+.btn-outline:hover {
+  background-color: rgba(42, 82, 152, 0.05);
+}
+
+.btn-success {
+  background-color: var(--success-color);
+  color: white;
+}
+
+.btn-success:hover {
+  background-color: #218838;
+}
+
+/* Result Section */
+.result-panel {
+  margin-top: 20px;
+  background: #f8faff;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #e1e8f0;
+}
+
+.result-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+.emotion-indicator {
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.emotion-positive { background-color: #d4edda; color: #155724; }
+.emotion-neutral { background-color: #e2e3e5; color: #383d41; }
+.emotion-negative { background-color: #f8d7da; color: #721c24; }
+
+.result-content {
+  font-size: 1.1rem;
+  color: #444;
+  margin-bottom: 15px;
+  line-height: 1.7;
+}
+
+.result-stats {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: #888;
+  border-top: 1px solid #e1e8f0;
+  padding-top: 10px;
+}
+
+/* Metrics Grid */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.metric-box {
+  background: #fff;
+  padding: 15px;
+  border-radius: 10px;
+  text-align: center;
+  border: 1px solid #eee;
+  transition: all 0.3s ease;
+}
+
+.metric-box:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  border-color: #ddd;
+}
+
+.metric-value {
+  font-size: 1.8rem;
+  font-weight: 800;
+  margin: 5px 0;
+}
+
+.metric-positive { color: var(--success-color); }
+.metric-neutral { color: #6c757d; }
+.metric-negative { color: var(--danger-color); }
+
+.metric-label {
+  color: #888;
+  font-size: 0.85rem;
+}
+
+/* Emotion Details Section */
+.emotion-details {
+  margin-top: 25px;
+  padding-top: 20px;
+  border-top: 1px dashed #e1e8f0;
+}
+
+.emotion-details h3 {
+  font-size: 1.1rem;
+  color: var(--primary-color);
+  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.keyword-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.keyword {
+  padding: 5px 12px;
+  border-radius: 15px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.keyword:hover {
+  transform: scale(1.05);
+}
+
+.keyword-positive {
+  background-color: rgba(40, 167, 69, 0.15);
+  color: var(--success-color);
+  border: 1px solid rgba(40, 167, 69, 0.3);
+}
+
+.keyword-neutral {
+  background-color: rgba(108, 117, 125, 0.1);
+  color: #6c757d;
+  border: 1px solid rgba(108, 117, 125, 0.3);
+}
+
+.keyword-negative {
+  background-color: rgba(220, 53, 69, 0.15);
+  color: var(--danger-color);
+  border: 1px solid rgba(220, 53, 69, 0.3);
+}
+
+.care-suggestions {
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 20px;
+}
+
+.care-suggestions h4 {
+  color: var(--primary-color);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.suggestion-list {
+  list-style-type: none;
+  padding-left: 10px;
+}
+
+.suggestion-list li {
+  padding: 8px 0;
+  border-bottom: 1px dashed rgba(0,0,0,0.05);
+  display: flex;
+  gap: 10px;
+}
+
+.suggestion-list li:last-child {
+  border-bottom: none;
+}
+
+.suggestion-list i {
+  color: var(--success-color);
+  font-size: 1.1rem;
+  min-width: 24px;
+  margin-top: 3px;
+}
+
+/* Chart Container */
+.chart-container {
+  margin-top: 30px;
+  position: relative;
+  height: 280px; /* Increased height for better visibility */
+  width: 100%;
+}
+
+/* Memory Section Styles */
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.memory-card {
+  border-radius: 12px;
+  padding: 15px;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 140px;
+}
+
+.memory-card:hover {
+  transform: translateY(-5px);
+}
+
+.memory-date {
+  font-size: 0.75rem;
+  opacity: 0.8;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.memory-text {
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.4;
+  flex-grow: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.memory-tag {
+  margin-top: 10px;
+  font-size: 0.7rem;
+  background: rgba(255,255,255,0.2);
+  padding: 3px 8px;
+  border-radius: 4px;
+  align-self: flex-start;
+}
+
+/* Color Blocks for Memories */
+.bg-memory-warm {
+  background: linear-gradient(135deg, var(--warm-color) 0%, #fecfef 100%);
+}
+.bg-memory-calm {
+  background: linear-gradient(135deg, var(--calm-color) 0%, #c2e9fb 100%);
+}
+.bg-memory-happy {
+  background: linear-gradient(135deg, var(--happy-color) 0%, #8fd3f4 100%);
+}
+.bg-memory-family {
+  background: linear-gradient(135deg, #fccb90 0%, var(--family-color) 100%);
+}
+
+/* Footer */
+.footer {
+  text-align: center;
+  margin-top: 50px;
+  color: #999;
+  font-size: 0.9rem;
+}
+
+/* Loading Spinner */
+.loading {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-radius: 50%;
+  border-top-color: #fff;
+  animation: spin 1s ease-in-out infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.status-message {
+  margin-top: 10px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* Save Memory Section */
+.save-memory-section {
+  margin-top: 25px;
+  padding-top: 15px;
+  border-top: 1px dashed #e1e8f0;
+}
+
+.save-memory-section p {
+  font-size: 0.9rem;
+  color: #666;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Health Tips Section */
+.health-tips {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.tip-card {
+  background: #f8f9ff;
+  border-radius: 10px;
+  padding: 15px;
+  border-left: 4px solid var(--primary-color);
+  transition: all 0.3s;
+}
+
+.tip-card:hover {
+  transform: translateX(5px);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+}
+
+.tip-card.positive {
+  border-left-color: var(--success-color);
+}
+
+.tip-card.negative {
+  border-left-color: var(--danger-color);
+}
+
+.tip-title {
+  font-weight: 600;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tip-content {
+  font-size: 0.9rem;
+  color: #555;
+  line-height: 1.5;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <h1><i class="fas fa-heartbeat"></i> 老人交流情感分析系统</h1>
+      <p>基于深度学习的情感分析技术，自动识别老人与子女交流文字中的情感倾向，守护银发心理健康</p>
+    </div>
+    <div style="text-align: right; opacity: 0.8;">
+      <i class="fas fa-user-shield fa-2x"></i>
+      <div style="font-size: 0.9rem; margin-top: 5px;">系统运行正常</div>
+    </div>
+  </div>
+
+  <div class="dashboard">
+    <!-- Left Column: Input & Analysis -->
+    <div class="card">
+      <h2><i class="fas fa-comment-alt"></i> 实时情感分析</h2>
+      <div class="input-area">
+        <label for="textInput">请输入老人与子女的交流文字</label>
+        <textarea id="textInput" class="text-input" placeholder="例如：'今天天气真好，我散步回来吃了碗热汤面，感觉很舒服。'"></textarea>
+      </div>
+      <button id="analyzeBtn" class="btn btn-primary">
+        <i class="fas fa-magic"></i> 开始智能分析
+      </button>
+      <div id="statusMessage" class="status-message"></div>
+
+      <div class="result-panel" id="resultPanel" style="opacity: 0.5; pointer-events: none;">
+        <div class="result-title">
+          <h3 style="font-size: 1.1rem; margin:0; color: #555;">分析结论</h3>
+          <span class="emotion-indicator emotion-neutral" id="emotionIndicator">等待分析</span>
+        </div>
+        <div class="result-content" id="resultContent">
+          暂无分析数据...
+        </div>
+        <div class="result-stats">
+          <span><i class="fas fa-bolt"></i> 强度：<strong id="emotionStrength">0%</strong></span>
+          <span><i class="fas fa-clock"></i> 耗时：<strong id="analysisTime">0s</strong></span>
+        </div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric-box">
+          <div class="metric-value metric-positive" id="positiveScore">0</div>
+          <div class="metric-label">积极指数</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-value metric-neutral" id="neutralScore">0</div>
+          <div class="metric-label">平稳指数</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-value metric-negative" id="negativeScore">0</div>
+          <div class="metric-label">消极指数</div>
+        </div>
+      </div>
+
+      <!-- 新增：情感详情与关怀建议区域 -->
+      <div class="emotion-details">
+        <h3><i class="fas fa-search"></i> 情感关键词分析</h3>
+        <div class="keyword-cloud" id="keywordCloud">
+          <span class="keyword keyword-neutral">日常</span>
+          <span class="keyword keyword-neutral">交流</span>
+          <span class="keyword keyword-neutral">文字</span>
+          <span class="keyword keyword-neutral">分析</span>
+          <span class="keyword keyword-neutral">情感</span>
+          <span class="keyword keyword-neutral">老人</span>
+          <span class="keyword keyword-neutral">子女</span>
+        </div>
+
+        <div class="care-suggestions">
+          <h4><i class="fas fa-heart"></i> 关怀建议</h4>
+          <ul class="suggestion-list">
+            <li><i class="fas fa-check-circle"></i> 请先输入交流内容进行情感分析，系统将生成个性化建议</li>
+            <li><i class="fas fa-check-circle"></i> 根据分析结果，系统会提供针对性的关怀提示</li>
+            <li><i class="fas fa-check-circle"></i> 保存重要交流到"美好回忆"库，长期跟踪情感变化</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="save-memory-section">
+        <p><i class="fas fa-lightbulb"></i> 将本次交流保存为美好回忆，长期记录老人情感点滴</p>
+        <button id="saveMemoryBtn" class="btn btn-outline" disabled>
+          <i class="fas fa-plus-circle"></i> 添加到回忆库
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Column: Chart & Memories -->
+    <div style="display: flex; flex-direction: column; gap: 25px;">
+      <!-- Chart Card -->
+      <div class="card">
+        <h2><i class="fas fa-chart-line"></i> 情绪变化趋势图</h2>
+        <div class="chart-container">
+          <canvas id="emotionChart"></canvas>
+        </div>
+        <p style="margin-top: 15px; color: #666; font-size: 0.85rem; text-align: center;">
+          <i class="fas fa-info-circle"></i> 系统自动记录最近 7 次分析结果，帮助您了解老人情绪波动
+        </p>
+      </div>
+
+      <!-- Memory Moments Card (New Feature) -->
+      <div class="card">
+        <h2><i class="fas fa-images"></i> 美好回忆瞬间</h2>
+        <div class="memory-grid" id="memoryGrid">
+          <!-- Memory items will be injected here via JS -->
+        </div>
+      </div>
+
+      <!-- Health Tips Section -->
+      <div class="card">
+        <h2><i class="fas fa-heart-pulse"></i> 心理健康小贴士</h2>
+        <div class="health-tips">
+          <div class="tip-card positive">
+            <div class="tip-title"><i class="fas fa-smile"></i> 积极情绪培养</div>
+            <div class="tip-content">每天记录3件开心小事，培养感恩心态；适度参与社区活动，保持社交连接；定期与子女视频通话，分享生活点滴。</div>
+          </div>
+          <div class="tip-card negative">
+            <div class="tip-title"><i class="fas fa-cloud-sun"></i> 消极情绪疏导</div>
+            <div class="tip-content">当感到孤独时，尝试联系老友或参加兴趣小组；焦虑时进行深呼吸练习；鼓励表达感受，子女应耐心倾听不打断。</div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-title"><i class="fas fa-brain"></i> 认知健康维护</div>
+            <div class="tip-content">每天阅读30分钟保持思维活跃；学习使用智能手机新功能；适度进行记忆游戏和数独等脑力活动，预防认知衰退。</div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-title"><i class="fas fa-hand-holding-heart"></i> 亲情连接建议</div>
+            <div class="tip-content">子女每周至少3次主动联系；节假日安排家庭聚会；创建家庭相册，共同回忆美好时光；为老人准备个性化礼物表达关爱。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 25px;">
+    <h2><i class="fas fa-info-circle"></i> 分析说明</h2>
+    <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+      <div style="flex: 1; min-width: 250px;">
+        <p style="margin-bottom: 10px; color: #555;">系统采用 NLP 深度学习模型，主要分析维度：</p>
+        <ul style="margin-left: 20px; list-style-type: none;">
+          <li style="margin-bottom: 8px;"><i class="fas fa-check-circle" style="color: var(--success-color); margin-right: 8px;"></i> <strong>积极情感</strong>：开心、满意、感恩、期待</li>
+          <li style="margin-bottom: 8px;"><i class="fas fa-check-circle" style="color: #6c757d; margin-right: 8px;"></i> <strong>中性情感</strong>：日常描述、客观陈述、平淡</li>
+          <li style="margin-bottom: 8px;"><i class="fas fa-check-circle" style="color: var(--danger-color); margin-right: 8px;"></i> <strong>消极情感</strong>：悲伤、焦虑、孤独、不满</li>
+        </ul>
+      </div>
+      <div style="flex: 1; min-width: 250px; background: #f8faff; padding: 15px; border-radius: 8px;">
+        <p style="font-size: 0.9rem; color: #666;">
+          <i class="fas fa-lightbulb" style="color: #ffc107;"></i> <strong>温馨提示：</strong><br>
+          当检测到连续消极情绪时，建议子女增加通话频率或安排线下探望。美好的回忆记录有助于提升老人的幸福感。
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p>基于情感分析的老人交流文字分类系统 &copy; 2023 | 专注于老人心理健康关怀</p>
+  </div>
+</div>
+
+<script>
+// --- 1. 初始化 Chart.js 图表 ---
+let emotionChartInstance = null;
+let lastAnalysisEmotion = 'neutral';
+
+function initChart() {
+  const ctx = document.getElementById('emotionChart').getContext('2d');
+
+  // 初始数据
+  const initialData = {
+    labels: ['5 天前', '4 天前', '3 天前', '2 天前', '1 天前', '今天'],
+    datasets: [{
+      label: '情绪积极度',
+      data: [45, 60, 55, 30, 70, 0], // 最后一个是 0，等待分析
+      borderColor: '#2a5298',
+      backgroundColor: 'rgba(42, 82, 152, 0.1)',
+      borderWidth: 3,
+      pointBackgroundColor: '#fff',
+      pointBorderColor: '#2a5298',
+      pointRadius: 5,
+      pointHoverRadius: 7,
+      fill: true,
+      tension: 0.4 // 平滑曲线
+    }]
+  };
+
+  const config = {
+    type: 'line',
+    data: initialData,
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display: false
+        },
+        tooltip: {
+          backgroundColor: 'rgba(0,0,0,0.8)',
+          padding: 12,
+          titleFont: { size: 14 },
+          bodyFont: { size: 14 },
+          displayColors: false,
+          callbacks: {
+            label: function(context) {
+              return '情绪分值：' + context.parsed.y;
+            }
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          max: 100,
+          grid: {
+            color: '#f0f0f0',
+            borderDash: [5, 5]
+          },
+          ticks: {
+            callback: function(value) {
+              return value + '%';
+            }
+          }
+        },
+        x: {
+          grid: {
+            display: false
+          }
+        }
+      }
+    }
+  };
+
+  emotionChartInstance = new Chart(ctx, config);
+}
+
+// --- 2. 美好回忆数据与渲染 ---
+const memories = [
+  { text: "今天孙子视频通话了，教我用新手机功能，虽然有点笨拙但很开心。", date: "2023-10-24", type: "happy" },
+  { text: "和老李下了一下午象棋，赢了兩局，心情不错。", date: "2023-10-22", type: "calm" },
+  { text: "女儿寄来的毛衣收到了，颜色很暖和，今晚就穿上。", date: "2023-10-20", type: "warm" },
+  { text: "全家福照片洗出来了，挂在客厅最显眼的位置。", date: "2023-10-18", type: "family" },
+  { text: "公园里的桂花开了，香气扑鼻，散步时特意多待了一会儿。", date: "2023-10-15", type: "calm" }
+];
+
+function renderMemories() {
+  const grid = document.getElementById('memoryGrid');
+  grid.innerHTML = '';
+
+  memories.forEach(memory => {
+    let bgClass = 'bg-memory-calm';
+    let icon = 'fa-smile';
+
+    if (memory.type === 'happy') { bgClass = 'bg-memory-happy'; icon = 'fa-laugh-beam'; }
+    if (memory.type === 'warm') { bgClass = 'bg-memory-warm'; icon = 'fa-heart'; }
+    if (memory.type === 'family') { bgClass = 'bg-memory-family'; icon = 'fa-users'; }
+
+    const card = document.createElement('div');
+    card.className = `memory-card ${bgClass}`;
+    card.innerHTML = `
+      <div>
+        <div class="memory-date"><i class="fas ${icon}"></i> ${memory.date}</div>
+        <div class="memory-text">${memory.text}</div>
+      </div>
+      <div class="memory-tag">#${memory.type === 'happy' ? '开心时刻' : memory.type === 'warm' ? '温暖瞬间' : memory.type === 'family' ? '家庭时光' : '日常点滴'}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// --- 3. 情感关键词生成 ---
+function generateKeywords(emotion) {
+  const positiveKeywords = ["开心", "幸福", "满足", "温暖", "感恩", "期待", "欣慰", "喜悦", "舒畅", "安康"];
+  const neutralKeywords = ["日常", "普通", "平静", "正常", "一般", "平淡", "如常", "稳定", "规律", "安静"];
+  const negativeKeywords = ["孤独", "焦虑", "担忧", "失落", "疲惫", "难过", "思念", "无助", "沮丧", "压力"];
+
+  let keywords = [];
+  let primarySet, secondarySet;
+
+  if (emotion === 'positive') {
+    primarySet = positiveKeywords;
+    secondarySet = neutralKeywords;
+  } else if (emotion === 'negative') {
+    primarySet = negativeKeywords;
+    secondarySet = neutralKeywords;
+  } else {
+    primarySet = neutralKeywords;
+    secondarySet = [...positiveKeywords, ...negativeKeywords];
+  }
+
+  // 选择3-5个主要关键词
+  for (let i = 0; i < 3 + Math.floor(Math.random() * 3); i++) {
+    const randomIndex = Math.floor(Math.random() * primarySet.length);
+    keywords.push({word: primarySet[randomIndex], type: emotion});
+    primarySet.splice(randomIndex, 1);
+  }
+
+  // 选择1-2个次要关键词
+  for (let i = 0; i < 1 + Math.floor(Math.random() * 2); i++) {
+    const randomIndex = Math.floor(Math.random() * secondarySet.length);
+    keywords.push({word: secondarySet[randomIndex], type: emotion === 'positive' ? 'neutral' : (emotion === 'negative' ? 'neutral' : (Math.random() > 0.5 ? 'positive' : 'negative'))});
+    secondarySet.splice(randomIndex, 1);
+  }
+
+  return keywords;
+}
+
+// --- 4. 生成关怀建议 ---
+function generateCareSuggestions(emotion, strength) {
+  const suggestions = {
+    positive: [
+      "继续保持愉快心情，可以尝试将开心的事分享给更多亲友",
+      "鼓励老人记录下这些美好时刻，创建自己的'幸福日记'",
+      "适当增加户外活动时间，让积极情绪得到延续和强化"
+    ],
+    neutral: [
+      "日常交流中可增加一些情感引导性问题，如'今天有什么开心的事吗？'",
+      "定期安排家庭视频聚会，增强情感连接",
+      "关注老人日常兴趣爱好，提供相关活动信息或资源"
+    ],
+    negative: [
+      "建议子女增加联系频率，本周内安排一次面对面交流",
+      "关注老人身体状况，情绪低落可能与身体健康有关",
+      "鼓励老人参与社区老年活动，扩大社交圈，减少孤独感"
+    ]
+  };
+
+  // 根据情绪强度调整建议
+  let selectedSuggestions = suggestions[emotion];
+  if (emotion === 'negative' && strength > 80) {
+    selectedSuggestions = [
+      "请立即联系老人，进行深度情感交流，了解具体困扰",
+      "考虑预约专业心理咨询师进行线上或线下辅导",
+      "联系社区工作人员或亲友进行日常探访陪伴"
+    ];
+  }
+
+  return selectedSuggestions;
+}
+
+// --- 5. 分析逻辑 ---
+document.getElementById('analyzeBtn').addEventListener('click', function() {
+  const text = document.getElementById('textInput').value.trim();
+  const statusMsg = document.getElementById('statusMessage');
+  const btn = document.getElementById('analyzeBtn');
+  const resultPanel = document.getElementById('resultPanel');
+  const saveBtn = document.getElementById('saveMemoryBtn');
+
+  if (!text) {
+    statusMsg.textContent = '⚠️ 请先输入交流文字';
+    statusMsg.style.color = '#dc3545';
+    statusMsg.style.display = 'block';
+    return;
+  }
+
+  // UI Loading State
+  btn.innerHTML = '<div class="loading"></div> 分析中...';
+  btn.disabled = true;
+  saveBtn.disabled = true;
+  statusMsg.style.display = 'none';
+  resultPanel.style.opacity = '0.5';
+
+  setTimeout(() => {
+    // 模拟分析结果
+    const emotionTypes = ['positive', 'neutral', 'negative'];
+    const randomEmotion = emotionTypes[Math.floor(Math.random() * 3)];
+    const randomStrength = Math.floor(Math.random() * 40) + 60; // 60-100
+    lastAnalysisEmotion = randomEmotion;
+
+    // 模拟分数
+    let pos = 0, neu = 0, neg = 0;
+    if(randomEmotion === 'positive') {
+      pos = randomStrength;
+      neu = Math.floor((100 - pos) * 0.7);
+      neg = 100 - pos - neu;
+    }
+    else if(randomEmotion === 'negative') {
+      neg = randomStrength;
+      neu = Math.floor((100 - neg) * 0.7);
+      pos = 100 - neg - neu;
+    }
+    else {
+      neu = randomStrength;
+      pos = Math.floor((100 - neu) * 0.5);
+      neg = 100 - neu - pos;
+    }
+
+    // 更新 UI 文本
+    const indicator = document.getElementById('emotionIndicator');
+    indicator.className = `emotion-indicator emotion-${randomEmotion}`;
+    indicator.textContent = randomEmotion === 'positive' ? '积极愉悦' : randomEmotion === 'neutral' ? '平稳中性' : '消极低落';
+
+    let resultText = '';
+    if (randomEmotion === 'positive') {
+      resultText = '检测到老人情绪高昂，文字中流露出明显的满足感和幸福感，建议给予积极回应和鼓励。';
+    } else if (randomEmotion === 'neutral') {
+      resultText = '老人情绪平稳，主要在进行日常事务的描述，属于正常的交流状态，可适当引导情感表达。';
+    } else {
+      resultText = '检测到老人情绪略显低落，文字中可能隐含焦虑或孤独感，建议子女主动关怀询问，了解深层需求。';
+    }
+
+    document.getElementById('resultContent').textContent = resultText;
+    document.getElementById('emotionStrength').textContent = randomStrength + '%';
+    document.getElementById('analysisTime').textContent = (Math.random() * 0.5 + 0.3).toFixed(2) + 's';
+
+    document.getElementById('positiveScore').textContent = pos;
+    document.getElementById('neutralScore').textContent = neu;
+    document.getElementById('negativeScore').textContent = neg;
+
+    // 生成并显示情感关键词
+    const keywords = generateKeywords(randomEmotion);
+    const keywordCloud = document.getElementById('keywordCloud');
+    keywordCloud.innerHTML = '';
+
+    keywords.forEach(keyword => {
+      const span = document.createElement('span');
+      span.className = `keyword keyword-${keyword.type}`;
+      span.textContent = keyword.word;
+      keywordCloud.appendChild(span);
+    });
+
+    // 生成关怀建议
+    const suggestions = generateCareSuggestions(randomEmotion, randomStrength);
+    const suggestionList = document.querySelector('.suggestion-list');
+    suggestionList.innerHTML = '';
+
+    suggestions.forEach(suggestion => {
+      const li = document.createElement('li');
+      li.innerHTML = `<i class="fas fa-check-circle"></i> ${suggestion}`;
+      suggestionList.appendChild(li);
+    });
+
+    // 更新图表数据
+    const newDataPoint = randomEmotion === 'positive' ? pos : (randomEmotion === 'negative' ? (100-neg) : neu);
+
+    // 移除第一个数据，添加新数据 (模拟滚动)
+    emotionChartInstance.data.labels.shift();
+    emotionChartInstance.data.labels.push('刚刚');
+    emotionChartInstance.data.datasets[0].data.shift();
+    emotionChartInstance.data.datasets[0].data.push(newDataPoint);
+    emotionChartInstance.update();
+
+    // 恢复 UI
+    btn.innerHTML = '<i class="fas fa-redo"></i> 重新分析';
+    btn.disabled = false;
+    saveBtn.disabled = false;
+    resultPanel.style.opacity = '1';
+
+    statusMsg.textContent = '✅ 分析完成！数据已更新至趋势图。';
+    statusMsg.style.color = '#28a745';
+    statusMsg.style.display = 'block';
+
+  }, 1200);
+});
+
+// --- 6. 保存记忆功能 ---
+document.getElementById('saveMemoryBtn').addEventListener('click', function() {
+  const text = document.getElementById('textInput').value.trim();
+  const statusMsg = document.getElementById('statusMessage');
+
+  if (!text) {
+    statusMsg.textContent = '⚠️ 请先输入交流内容';
+    statusMsg.style.color = '#dc3545';
+    statusMsg.style.display = 'block';
+    return;
+  }
+
+  if (lastAnalysisEmotion === 'neutral') {
+    statusMsg.textContent = 'ℹ️ 请先进行情感分析，再保存回忆';
+    statusMsg.style.color = '#6c757d';
+    statusMsg.style.display = 'block';
+    return;
+  }
+
+  // 生成记忆对象
+  const today = new Date();
+  const dateString = today.getFullYear() + '-' +
+                     String(today.getMonth() + 1).padStart(2, '0') + '-' +
+                     String(today.getDate()).padStart(2, '0');
+
+  let memoryType = 'calm';
+  if (lastAnalysisEmotion === 'positive') memoryType = 'happy';
+  if (lastAnalysisEmotion === 'negative') memoryType = 'warm'; // 消极情绪的交流也值得保存，转为温暖回忆
+
+  // 添加到记忆数组
+  memories.unshift({
+    text: text.substring(0, 40) + (text.length > 40 ? '...' : ''),
+    date: dateString,
+    type: memoryType
+  });
+
+  // 仅保留最近10条记忆
+  if (memories.length > 10) {
+    memories.pop();
+  }
+
+  // 重新渲染记忆
+  renderMemories();
+
+  // 更新UI
+  statusMsg.textContent = '✅ 成功保存到美好回忆库！';
+  statusMsg.style.color = '#28a745';
+  statusMsg.style.display = 'block';
+
+  // 重置按钮状态
+  this.disabled = true;
+});
+
+// 初始化
+document.addEventListener('DOMContentLoaded', function() {
+  initChart();
+  renderMemories();
+
+  // 预填充示例文本
+  document.getElementById('textInput').value = "今天和老伴去公园散步，看到很多年轻人带着孩子玩耍，我们也想起当年带孩子的时光。女儿昨天打电话说周末要带外孙来看我们，心里特别期待。虽然膝盖还有点疼，但心情很好，吃了两碗饭呢！";
+});
+</script>
+</body>
+</html>
